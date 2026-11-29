@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Anti-Affiliate Guard",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "Chặn link affiliate, trình theo dõi và URL lừa đảo theo thời gian thực với làm sạch URL ngầm và kiểm tra liên kết.",
+    "description": "Extension description (<= 132 chars)"
+  }
+}

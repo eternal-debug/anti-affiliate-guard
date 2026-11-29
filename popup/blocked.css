@@ -1,0 +1,361 @@
+:root {
+  --bg-primary: #F6F7F9;
+  --bg-card: #FFFFFF;
+  --bg-inset: #F9FAFB;
+  --bg-btn-secondary: #F3F4F6;
+  --bg-btn-secondary-hover: #E5E7EB;
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-strong: rgba(15, 23, 42, 0.12);
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-muted: #6B7280;
+  --url-text: #0F766E;
+  --url-clean-text: #0D9488;
+  --url-clean-border: rgba(13, 148, 136, 0.22);
+  --url-clean-bg: #F0FDFA;
+  --btn-primary-bg: #0D9488;
+  --btn-primary-hover: #0F766E;
+  --btn-danger-bg: #FFF1F2;
+  --btn-danger-border: rgba(225, 29, 72, 0.24);
+  --btn-danger-text: #E11D48;
+  --btn-danger-hover-bg: #E11D48;
+  --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+
+  --threat-accent: #D97706;
+  --threat-soft-bg: #FFFBEB;
+  --threat-soft-text: #B45309;
+  --threat-gradient: #FFFBEB;
+  --threat-icon-color: #D97706;
+  --threat-glow: transparent;
+}
+
+:root[data-theme="dark"] {
+  --bg-primary: #0F172A;
+  --bg-card: #1E293B;
+  --bg-inset: #0F172A;
+  --bg-btn-secondary: #334155;
+  --bg-btn-secondary-hover: #475569;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --url-text: #5EEAD4;
+  --url-clean-text: #5EEAD4;
+  --url-clean-border: rgba(20, 184, 166, 0.3);
+  --url-clean-bg: rgba(13, 148, 136, 0.14);
+  --btn-primary-bg: #0D9488;
+  --btn-primary-hover: #0F766E;
+  --btn-danger-bg: rgba(225, 29, 72, 0.16);
+  --btn-danger-border: rgba(244, 63, 94, 0.36);
+  --btn-danger-text: #FDA4AF;
+  --btn-danger-hover-bg: #E11D48;
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+
+  --threat-soft-bg: rgba(217, 119, 6, 0.16);
+  --threat-soft-text: #FCD34D;
+  --threat-gradient: rgba(217, 119, 6, 0.18);
+  --threat-icon-color: #FCD34D;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.blocked-shell {
+  width: 100%;
+  max-width: 560px;
+}
+
+.blocked-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.18s ease;
+}
+
+.blocked-card[data-threat="phishing"],
+.blocked-card.threat-phishing {
+  border-top: 3px solid #E11D48;
+  --threat-accent: #E11D48;
+  --threat-soft-bg: #FFF1F2;
+  --threat-soft-text: #BE123C;
+  --threat-gradient: #FFF1F2;
+  --threat-icon-color: #E11D48;
+}
+
+:root[data-theme="dark"] .blocked-card[data-threat="phishing"],
+:root[data-theme="dark"] .blocked-card.threat-phishing {
+  --threat-soft-bg: rgba(225, 29, 72, 0.18);
+  --threat-soft-text: #FDA4AF;
+  --threat-gradient: rgba(225, 29, 72, 0.2);
+  --threat-icon-color: #FB7185;
+}
+
+.blocked-card[data-threat="adware"],
+.blocked-card.threat-adware {
+  --threat-accent: #7C3AED;
+  --threat-soft-bg: #F5F3FF;
+  --threat-soft-text: #6D28D9;
+  --threat-gradient: #F5F3FF;
+  --threat-icon-color: #7C3AED;
+}
+
+.blocked-card[data-threat="gambling"],
+.blocked-card.threat-gambling {
+  --threat-accent: #D97706;
+  --threat-soft-bg: #FFFBEB;
+  --threat-soft-text: #B45309;
+  --threat-gradient: #FFFBEB;
+  --threat-icon-color: #D97706;
+}
+
+.blocked-card[data-threat="clickbait"],
+.blocked-card.threat-clickbait {
+  --threat-accent: #E11D48;
+  --threat-soft-bg: #FFF1F2;
+  --threat-soft-text: #BE123C;
+  --threat-gradient: #FFF1F2;
+  --threat-icon-color: #E11D48;
+}
+
+.blocked-card[data-threat="affiliate"],
+.blocked-card.threat-affiliate {
+  --threat-accent: #0D9488;
+  --threat-soft-bg: #F0FDFA;
+  --threat-soft-text: #0F766E;
+  --threat-gradient: #F0FDFA;
+  --threat-icon-color: #0D9488;
+}
+
+.blocked-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.shield-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--threat-gradient);
+  color: var(--threat-icon-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.threat-pill {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: var(--threat-soft-bg);
+  color: var(--threat-soft-text);
+}
+
+.threat-pill.affiliate { background: #F0FDFA; color: #0F766E; }
+.threat-pill.phishing { background: #E11D48; color: #FFFFFF; }
+.threat-pill.adware { background: #F5F3FF; color: #6D28D9; }
+.threat-pill.gambling { background: #FFFBEB; color: #B45309; }
+.threat-pill.clickbait { background: #FFF1F2; color: #BE123C; }
+
+h1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.blocked-summary {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.detail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.detail-group.hidden,
+.hidden {
+  display: none !important;
+}
+
+.detail-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.url-box,
+.rule-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: var(--url-text);
+  word-break: break-all;
+  user-select: text;
+}
+
+.url-box.clean {
+  background: var(--url-clean-bg);
+  color: var(--url-clean-text);
+  border-color: var(--url-clean-border);
+}
+
+.rule-box {
+  font-family: inherit;
+  color: var(--text-secondary);
+}
+
+.tech-details {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.18s ease;
+}
+
+.tech-details-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.18s ease;
+}
+
+.tech-details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.tech-details-summary:hover {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.tech-details-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tech-details-chevron {
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: transform 0.18s ease;
+}
+
+.tech-details[open] .tech-details-chevron {
+  transform: rotate(180deg);
+}
+
+.tech-details-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.blocked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn:focus-visible,
+.tech-details-summary:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: var(--btn-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--bg-btn-secondary);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.btn-secondary:hover {
+  background: var(--bg-btn-secondary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary.copied {
+  background: var(--url-clean-bg);
+  border-color: var(--url-clean-border);
+  color: var(--url-clean-text);
+}
+
+.btn-danger {
+  background: var(--btn-danger-bg);
+  border-color: var(--btn-danger-border);
+  color: var(--btn-danger-text);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--btn-danger-hover-bg);
+  border-color: var(--btn-danger-hover-bg);
+  color: #ffffff;
+}
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

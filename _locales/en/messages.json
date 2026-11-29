@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Anti-Affiliate Guard",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "Block affiliate links, cross-site trackers, and phishing/scam URLs in real time with silent URL cleaning and live link inspection.",
+    "description": "Extension description (<= 132 chars)"
+  }
+}

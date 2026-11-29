@@ -1,0 +1,28 @@
+Anti-Affiliate Guard Source-Available License
+
+Copyright (c) 2026 eternal-debug
+Repository: https://github.com/eternal-debug/anti-affiliate-guard
+
+Permission is granted to any person to view, audit, and download this software
+and associated documentation files solely for:
+1. Security, privacy, and code-transparency inspection;
+2. Personal, non-commercial local installation in a web browser (for example,
+   loading the unpacked extension locally); and
+3. Submitting bug reports, issues, or pull requests to the official repository.
+
+Restrictions:
+- You MAY NOT redistribute, repackage, publish, or submit this software, or any
+  modified, forked, or rebranded version of it (including versions with altered
+  donation details, branding, or rule lists), to the Chrome Web Store, Microsoft
+  Edge Add-ons, Firefox Add-ons, or any other browser extension marketplace or
+  commercial distribution channel without prior written permission from the
+  copyright holder.
+- All rights not expressly granted above are reserved.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

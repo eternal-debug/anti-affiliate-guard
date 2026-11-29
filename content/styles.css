@@ -1,0 +1,437 @@
+/* Anti-Affiliate Guard - Content Styles (v1.5.0) */
+
+/* ==========================================================================
+   1. Link States (Blocked, Cleaned, Highlighted)
+   NOTE: Intentionally avoid overriding `position` with !important so host
+   SPA layouts (Facebook, Shopee, YouTube cards) are never broken.
+   ========================================================================== */
+
+/* Hard Disable Mode */
+a.aag-blocked,
+area.aag-blocked,
+[data-blocked-href].aag-blocked {
+  opacity: 0.72 !important;
+  text-decoration: line-through !important;
+  text-decoration-color: #FCA5A5 !important;
+  text-decoration-thickness: 1px !important;
+  cursor: not-allowed !important;
+  filter: none !important;
+}
+
+a.aag-blocked.aag-media-link {
+  position: relative;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+a.aag-blocked.aag-media-link img {
+  filter: blur(5px) !important;
+  opacity: 0.65 !important;
+  transition: filter 0.15s ease, opacity 0.15s ease !important;
+}
+
+a.aag-blocked:hover,
+[data-blocked-href].aag-blocked:hover {
+  opacity: 0.9 !important;
+}
+
+a.aag-blocked.aag-media-link:hover {
+  opacity: 1 !important;
+}
+
+/* Clean & Strip Mode */
+a.aag-cleaned,
+[data-cleaned-href].aag-cleaned {
+  border-bottom: 1.5px solid #0D9488 !important;
+  cursor: pointer !important;
+}
+
+/* Highlight Only Mode */
+a.aag-highlight {
+  outline: 1.5px dashed #F59E0B !important;
+  outline-offset: 2px !important;
+}
+
+/* ==========================================================================
+   2. Inline Soft Pastel Pill Badges (Flex-safe, never stretches in column flex links)
+   ========================================================================== */
+
+.aag-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  flex: 0 0 auto !important;
+  width: fit-content !important;
+  max-width: max-content !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  padding: 2px 8px !important;
+  margin: 0 4px !important;
+  border-radius: 9999px !important;
+  line-height: 1.25 !important;
+  vertical-align: middle !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  user-select: none !important;
+  pointer-events: auto !important;
+  box-shadow: none !important;
+  transition: opacity 0.12s ease, transform 0.12s ease !important;
+  white-space: nowrap !important;
+  z-index: 100 !important;
+}
+
+.aag-badge-blocked {
+  background-color: #FEF2F2 !important;
+  color: #DC2626 !important;
+  border: 1px solid #FECACA !important;
+}
+
+.aag-badge-cleaned,
+.aag-badge-telemetry {
+  background-color: #ECFDF5 !important;
+  color: #047857 !important;
+  border: 1px solid #A7F3D0 !important;
+}
+
+.aag-badge-highlight {
+  background-color: #FFFBEB !important;
+  color: #B45309 !important;
+  border: 1px solid #FDE68A !important;
+}
+
+.aag-badge-phishing {
+  background-color: #DC2626 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #B91C1C !important;
+  box-shadow: none !important;
+  animation: aag-pulse-danger 2s infinite !important;
+}
+
+.aag-badge-adware {
+  background-color: #F5F3FF !important;
+  color: #6D28D9 !important;
+  border: 1px solid #DDD6FE !important;
+}
+
+.aag-badge-gambling {
+  background-color: #FFFBEB !important;
+  color: #B45309 !important;
+  border: 1px solid #FDE68A !important;
+}
+
+.aag-badge-clickbait {
+  background-color: #FFF1F2 !important;
+  color: #E11D48 !important;
+  border: 1px solid #FECDD3 !important;
+}
+
+.aag-badge-media {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  z-index: 2147483640 !important;
+  margin: 0 !important;
+  padding: 3px 9px !important;
+  font-size: 10.5px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
+}
+
+@keyframes aag-pulse-danger {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+/* ==========================================================================
+   3. Hover Tooltip (Soft Daylight Minimal)
+   ========================================================================== */
+
+#aag-global-tooltip {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  border-radius: 14px !important;
+  padding: 13px 15px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  max-width: 420px !important;
+  min-width: 240px !important;
+  pointer-events: auto !important;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transform: translateY(4px);
+  box-sizing: border-box !important;
+  text-align: left !important;
+}
+
+#aag-global-tooltip.aag-tooltip-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) !important;
+}
+
+#aag-global-tooltip * {
+  box-sizing: border-box !important;
+}
+
+.aag-tooltip-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 9px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.aag-tooltip-title {
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  color: #111827 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.aag-tooltip-status-tag {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  padding: 2px 8px !important;
+  border-radius: 9999px !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+.aag-tooltip-status-tag.blocked {
+  background: #FEF2F2 !important;
+  color: #DC2626 !important;
+  border: 1px solid #FECACA !important;
+}
+
+.aag-tooltip-status-tag.phishing {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+}
+
+.aag-tooltip-status-tag.adware {
+  background: #F5F3FF !important;
+  color: #6D28D9 !important;
+  border: 1px solid #DDD6FE !important;
+}
+
+.aag-tooltip-status-tag.gambling {
+  background: #FFFBEB !important;
+  color: #B45309 !important;
+  border: 1px solid #FDE68A !important;
+}
+
+.aag-tooltip-status-tag.clickbait {
+  background: #FFF1F2 !important;
+  color: #E11D48 !important;
+  border: 1px solid #FECDD3 !important;
+}
+
+.aag-tooltip-status-tag.cleaned,
+.aag-tooltip-status-tag.telemetry {
+  background: #ECFDF5 !important;
+  color: #047857 !important;
+  border: 1px solid #A7F3D0 !important;
+}
+
+.aag-tooltip-status-tag.highlight {
+  background: #FFFBEB !important;
+  color: #B45309 !important;
+  border: 1px solid #FDE68A !important;
+}
+
+.aag-tooltip-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+}
+
+.aag-tooltip-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+
+.aag-tooltip-label {
+  font-size: 10.5px !important;
+  color: #6B7280 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: 500 !important;
+}
+
+.aag-tooltip-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11px !important;
+  color: #0F766E !important;
+  word-break: break-all !important;
+  background: #F6F7F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  padding: 6px 9px !important;
+  border-radius: 8px !important;
+  max-height: 64px !important;
+  overflow-y: auto !important;
+}
+
+.aag-tooltip-url-clean {
+  color: #047857 !important;
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+}
+
+.aag-tooltip-reason {
+  font-size: 11px !important;
+  color: #374151 !important;
+  background: #F6F7F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  padding: 6px 9px !important;
+  border-radius: 8px !important;
+}
+
+.aag-tooltip-footer {
+  margin-top: 10px !important;
+  padding-top: 9px !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.aag-tooltip-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+
+.aag-override-btn {
+  background: #F3F4F6 !important;
+  color: #374151 !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  outline: none !important;
+}
+
+.aag-override-btn:hover {
+  background: #E5E7EB !important;
+  color: #111827 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+.aag-override-btn:focus-visible {
+  box-shadow: 0 0 0 2px #0D9488 !important;
+}
+
+.aag-override-btn.aag-btn-clean {
+  background: #0D9488 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #0D9488 !important;
+  box-shadow: none !important;
+}
+
+.aag-override-btn.aag-btn-clean:hover {
+  background: #0F766E !important;
+  border-color: #0F766E !important;
+}
+
+.aag-override-btn.aag-btn-danger {
+  background: #FFF1F2 !important;
+  color: #E11D48 !important;
+  border: 1px solid #FECDD3 !important;
+}
+
+.aag-override-btn.aag-btn-danger:hover {
+  background: #FFE4E6 !important;
+  color: #BE123C !important;
+  border-color: #FDA4AF !important;
+}
+
+.aag-override-btn.aag-btn-secondary {
+  background: #F3F4F6 !important;
+  color: #374151 !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.aag-override-btn.aag-btn-secondary:hover {
+  background: #E5E7EB !important;
+  color: #111827 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+.aag-shortcut-hint {
+  font-size: 10.5px !important;
+  color: #6B7280 !important;
+  white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   4. Bridge-Page Meta-Refresh Interstitial Overlay
+   ========================================================================== */
+
+#aag-bridge-interstitial {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  background: rgba(11, 15, 25, 0.96) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.aag-bridge-card {
+  max-width: 520px !important;
+  width: 100% !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  border-radius: 14px !important;
+  padding: 22px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+.aag-bridge-title {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #f9fafb !important;
+}
+
+.aag-bridge-desc {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #cbd5e1 !important;
+  line-height: 1.45 !important;
+}
+
+.aag-bridge-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+}

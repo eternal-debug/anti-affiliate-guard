@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyển hướng bị chặn — Anti-Affiliate Guard</title>
+  <link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <main class="blocked-shell">
+    <section class="blocked-card" id="blockedCard" data-threat="affiliate">
+      <div class="blocked-header">
+        <div class="shield-badge" id="shieldBadge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <div class="header-text">
+          <span class="threat-pill" id="threatBadge">ĐÃ CHẶN</span>
+          <h1 data-i18n="blockedHeading">Chuyển hướng bị chặn bởi Anti-Affiliate Guard</h1>
+        </div>
+      </div>
+
+      <p class="blocked-summary" id="blockedSummary" data-i18n="blockedSummary">
+        Một liên kết mồi nhử, trình chuyển hướng tiếp thị liên kết hoặc chuỗi URL không an toàn đã bị ngăn chặn trước khi hoàn tất.
+      </p>
+
+      <div class="detail-group">
+        <span class="detail-label" data-i18n="blockedLabelDest">Đích đến bị chặn</span>
+        <div class="url-box" id="blockedUrlBox"></div>
+      </div>
+
+      <div class="detail-group hidden" id="cleanGroup">
+        <span class="detail-label" data-i18n="blockedLabelClean">URL sạch đã lọc</span>
+        <div class="url-box clean" id="cleanUrlBox"></div>
+      </div>
+
+      <details class="tech-details">
+        <summary class="tech-details-summary">
+          <span class="tech-details-title" data-i18n="blockedTechSummary">Chi tiết kỹ thuật & Quy tắc kích hoạt</span>
+          <span class="tech-details-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="detail-group tech-details-body">
+          <span class="detail-label" data-i18n="blockedLabelRule">Quy tắc kích hoạt</span>
+          <div class="rule-box" id="ruleBox"></div>
+        </div>
+      </details>
+
+      <div class="blocked-actions">
+        <button type="button" class="btn btn-secondary" id="btnGoBack" data-i18n="btnGoBack">Quay lại</button>
+        <button type="button" class="btn btn-primary hidden" id="btnOpenClean" data-i18n="btnOpenCleanDest">Mở Đích Sạch</button>
+        <button type="button" class="btn btn-secondary hidden" id="btnCopyClean" data-i18n="btnCopyCleanUrl">Sao chép URL sạch</button>
+        <button type="button" class="btn btn-danger" id="btnProceedAnyway" data-i18n="btnProceedAnyway">Vẫn tiếp tục</button>
+      </div>
+    </section>
+  </main>
+  <script src="../data/i18n.js"></script>
+  <script src="blocked.js"></script>
+</body>
+</html>

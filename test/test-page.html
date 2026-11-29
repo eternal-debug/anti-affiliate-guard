@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anti-Affiliate Guard v1.5.0 — Live Verification Lab</title>
+  <link rel="stylesheet" href="../content/styles.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0f19;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 28px;
+      line-height: 1.5;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1 { font-size: 22px; margin-bottom: 6px; color: #10b981; }
+    .subtitle { color: #9ca3af; font-size: 13px; margin-bottom: 20px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+      background: #111827; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    button.lab-btn {
+      background: #1f2937; color: #f9fafb; border: 1px solid rgba(255,255,255,0.12);
+      padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.lab-btn.primary { background: #10b981; border-color: #059669; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card {
+      background: #111827; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card h2 { font-size: 14px; color: #e5e7eb; margin: 0; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; }
+    a { color: #60a5fa; text-decoration: none; }
+    /* Replicate Facebook Sidebar Flex Item */
+    .fb-sidebar-link {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: #1c1e21; border-radius: 8px; color: #e4e6eb; font-weight: 600;
+    }
+    .fb-sidebar-inner { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .fb-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #0668E1, #A855F7); display: inline-block;
+    }
+    #auditOutput {
+      margin-top: 20px; background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 14px; font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Anti-Affiliate Guard v1.5.0 — Live Verification Lab</h1>
+    <p class="subtitle">Reproduces real-world Facebook sidebar items, VN/Global affiliate links, trackers, threats, SPA mutations, and false-positive guards.</p>
+
+    <div class="toolbar">
+      <button class="lab-btn primary" id="btnRunAudit">Run Live Self-Audit</button>
+      <button class="lab-btn" id="btnModeHard">Mode: Hard Disable</button>
+      <button class="lab-btn" id="btnModeClean">Mode: Clean &amp; Strip</button>
+      <button class="lab-btn" id="btnModeHighlight">Mode: Highlight Only</button>
+      <button class="lab-btn" id="btnInjectDynamic">Inject Dynamic SPA Link</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Facebook Sidebar Regression</h2>
+        <a id="fb-meta-ai-link" class="fb-sidebar-link"
+           href="https://www.meta.ai/?utm_source=facebook_bookmarks&fbclid=IwZXh0bgNhZW0CMTAAcGRvZgVicmlkETE3Nm1GOGNzQU53RUtpUWF3c3J0Yw">
+          <div class="fb-sidebar-inner">
+            <span class="fb-icon"></span>
+            <span>Meta AI</span>
+          </div>
+        </a>
+        <a id="fb-redirect-aff" href="https://l.facebook.com/l.php?u=https%3A%2F%2Fs.shopee.vn%2F9f2abc">
+          Facebook Outbound Redirect -> Shopee Affiliate
+        </a>
+      </div>
+
+      <div class="card">
+        <h2>2. VN &amp; Global Affiliate Networks</h2>
+        <a id="aff-shopee" href="https://s.shopee.vn/7f9xyz">Shopee Short Affiliate (s.shopee.vn)</a>
+        <a id="aff-amazon" href="https://amzn.to/3example">Amazon Shortener (amzn.to)</a>
+        <a id="aff-isclix" href="https://go.isclix.com/deep_link/123?url=https%3A%2F%2Fshopee.vn%2Fproduct-i.1.2%3Ffbclid%3D999">
+          AccessTrade Redirector (with cleanable destination)
+        </a>
+        <a id="aff-param" href="https://www.amazon.com/dp/B09G9FPHY6?tag=reviewer-20&ref=sr_1_1">
+          Amazon Product with tag=reviewer-20
+        </a>
+      </div>
+
+      <div class="card">
+        <h2>3. Threats (Phishing, Adware, Gambling)</h2>
+        <a id="threat-phish" href="https://meta-case-support.xyz/verify-account">Fake Meta Support Appeal</a>
+        <a id="threat-adware" href="https://yeumoney.com/download-fast">Yeumoney Ad Redirector</a>
+        <a id="threat-gambling" href="https://kubet88.vip/dang-ky">Gambling Spam Link</a>
+      </div>
+
+      <div class="card">
+        <h2>4. False-Positive Guards &amp; Safe Links</h2>
+        <a id="safe-ftc" href="https://www.ftc.gov/about-ftc/commissioners">Federal Trade Commissioner (unaffiliated)</a>
+        <a id="safe-github" href="https://github.com/example/repo?ref=main">GitHub Repo (?ref=main)</a>
+        <a id="heuristic-vn" href="https://mystore.example.com/item-1">Bấm xem link mua hàng giá tốt</a>
+      </div>
+
+      <div class="card" id="dynamicZone">
+        <h2>5. Dynamic SPA Injection Zone</h2>
+        <span style="color:#9ca3af;font-size:12px;">Click "Inject Dynamic SPA Link" to test MutationObserver.</span>
+      </div>
+
+      <div class="card" id="fbClickbaitCard">
+        <h2>6. Social Clickbait &amp; Fake Media Cards</h2>
+        <div data-ad-rendering-role="story_message">Sample clickbait caption</div>
+        <div style="border:1px solid rgba(255,255,255,0.1);border-radius:8px;overflow:hidden;">
+          <div data-ad-rendering-role="image">
+            <a id="fb-clickbait-known-img" href="https://honghotduongpho.ink/tFhtI1?fbclid=IwZXh0bg" rel="nofollow">
+              <img alt="" width="300" height="160" data-imgperflogname="feedImage"
+                   src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                   style="display:block;width:100%;height:140px;background:#1f2937;">
+            </a>
+          </div>
+          <div>
+            <a id="fb-clickbait-known-card" href="https://l.facebook.com/l.php?u=https%3A%2F%2Fhonghotduongpho.ink%2FtFhtI1%3Ffbclid%3DIwZXh0bg">
+              <span data-ad-rendering-role="title"><span></span></span>
+            </a>
+          </div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.1);border-radius:8px;overflow:hidden;">
+          <div data-ad-rendering-role="image">
+            <a id="fb-clickbait-unknown-img" href="https://l.facebook.com/l.php?u=https%3A%2F%2Funknown-bait-domain.example%2Fclip9" rel="nofollow">
+              <img alt="" width="300" height="160" data-imgperflogname="feedImage"
+                   src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                   style="display:block;width:100%;height:120px;background:#1f2937;">
+            </a>
+          </div>
+          <div>
+            <a id="fb-clickbait-unknown-card" href="https://l.facebook.com/l.php?u=https%3A%2F%2Funknown-bait-domain.example%2Fclip9">
+              <span data-ad-rendering-role="title"><span></span></span>
+            </a>
+          </div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.1);border-radius:8px;overflow:hidden;">
+          <div data-ad-rendering-role="image">
+            <a id="fb-safe-news-img" href="https://l.facebook.com/l.php?u=https%3A%2F%2Fvnexpress.net%2Ftin-tuc.html%3Ffbclid%3D123">
+              <img alt="News thumbnail" width="300" height="100" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                   style="display:block;width:100%;height:60px;background:#0f172a;">
+            </a>
+          </div>
+          <div>
+            <a id="fb-safe-news-card" href="https://l.facebook.com/l.php?u=https%3A%2F%2Fvnexpress.net%2Ftin-tuc.html%3Ffbclid%3D123">
+              <span data-ad-rendering-role="title"><span>Breaking Tech News Article</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="auditOutput">Ready. Click "Run Live Self-Audit" to verify all assertions.</div>
+  </div>
+
+  <script src="../data/i18n.js"></script>
+  <script src="../data/url-engine.js"></script>
+  <script src="../content/detector.js"></script>
+  <script>
+    const out = document.getElementById('auditOutput');
+
+    document.getElementById('btnModeHard').addEventListener('click', () => {
+      window.__AAG_DETECTOR__.setSettings({ mode: 'hard_disable' });
+    });
+    document.getElementById('btnModeClean').addEventListener('click', () => {
+      window.__AAG_DETECTOR__.setSettings({ mode: 'clean_strip' });
+    });
+    document.getElementById('btnModeHighlight').addEventListener('click', () => {
+      window.__AAG_DETECTOR__.setSettings({ mode: 'highlight_only' });
+    });
+    document.getElementById('btnInjectDynamic').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.id = 'dynamic-aff-link';
+      a.href = 'https://shope.ee/dynamicTest123';
+      a.textContent = 'Dynamically Injected Shopee Affiliate';
+      document.getElementById('dynamicZone').appendChild(a);
+    });
+
+    document.getElementById('btnRunAudit').addEventListener('click', () => {
+      const results = [];
+      const check = (label, cond) => results.push(`${cond ? '[PASS]' : '[FAIL]'} ${label}`);
+
+      const metaLink = document.getElementById('fb-meta-ai-link');
+      const metaBadge = metaLink.querySelector('.aag-badge');
+      check('Silent telemetry cleans fbclid without badge clutter', !metaLink.getAttribute('href').includes('fbclid') && !metaLink.classList.contains('aag-cleaned') && !metaBadge);
+
+      check('Facebook outbound redirector unwrapped & blocked', document.getElementById('fb-redirect-aff').classList.contains('aag-blocked'));
+      check('Shopee shortener blocked', document.getElementById('aff-shopee').classList.contains('aag-blocked'));
+      check('AccessTrade clean destination sanitized', document.getElementById('aff-isclix').getAttribute('data-aag-clean-url') === 'https://shopee.vn/product-i.1.2');
+      check('Phishing threat tagged as phishing', document.getElementById('threat-phish').getAttribute('data-aag-threat') === 'phishing');
+      check('Safe FTC link untouched (no false positive)', !document.getElementById('safe-ftc').classList.contains('aag-blocked'));
+      check('Safe GitHub ?ref=main untouched', !document.getElementById('safe-github').classList.contains('aag-blocked'));
+      check('Vietnamese heuristic detected', document.getElementById('heuristic-vn').classList.contains('aag-blocked'));
+      check('Known clickbait media card blocked (honghotduongpho.ink)', document.getElementById('fb-clickbait-known-img').classList.contains('aag-blocked') && document.getElementById('fb-clickbait-known-card').classList.contains('aag-blocked'));
+      check('Unknown empty-title clickbait card blocked', document.getElementById('fb-clickbait-unknown-img').classList.contains('aag-blocked') && document.getElementById('fb-clickbait-unknown-card').classList.contains('aag-blocked'));
+      check('Legitimate news link card with title untouched', !document.getElementById('fb-safe-news-img').classList.contains('aag-blocked') && !document.getElementById('fb-safe-news-card').classList.contains('aag-blocked'));
+
+      out.textContent = results.join('\n');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+*.pdf
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.vscode/
+dist/
+node_modules/
+e2e_*.png

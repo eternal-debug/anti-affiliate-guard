@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anti-Affiliate Guard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-wrapper">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span class="status-pulse" id="statusPulse"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Anti-Affiliate Guard</h1>
+            <span class="version-pill" id="versionPill">v1.5.0</span>
+          </div>
+          <span class="status-text" id="statusText" data-i18n="statusActive">Đang bảo vệ</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="header-coffee-pill" id="btnHeaderCoffee" data-i18n-title="headerCoffeeTitle" data-i18n-aria-label="headerCoffeeAria" title="Ủng hộ ly cà phê (VietQR)" aria-label="Mở mã QR ủng hộ ly cà phê">
+          <span aria-hidden="true">☕</span>
+          <span data-i18n="headerCoffeeBtn">Ủng hộ</span>
+        </button>
+
+        <!-- Master Toggle Switch -->
+        <div class="master-toggle-container">
+          <label class="switch" data-i18n-title="masterToggleTitle" title="Bật/Tắt bảo vệ toàn cục">
+            <input type="checkbox" id="masterToggle" data-i18n-aria-label="masterToggleTitle" aria-label="Bật/Tắt bảo vệ toàn cục" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Master Inactive Banner -->
+    <div class="inactive-banner hidden" id="inactiveBanner">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span data-i18n="inactiveBanner">Bảo vệ đang tạm dừng. Các link tiếp thị và theo dõi sẽ không bị chặn.</span>
+    </div>
+
+    <!-- Popup Quick View Navigation (< 540px only) -->
+    <nav class="popup-view-nav" id="popupViewNav" role="tablist" data-i18n-aria-label="popupNavAria" aria-label="Điều hướng chế độ Popup">
+      <button type="button" class="popup-view-btn active" data-view="overview" role="tab" aria-selected="true" data-i18n="navOverview">Tổng quan</button>
+      <button type="button" class="popup-view-btn" data-view="shields" role="tab" aria-selected="false" data-i18n="navShields">Lá chắn</button>
+      <button type="button" class="popup-view-btn" data-view="rules" role="tab" aria-selected="false" data-i18n="navRules">Quy tắc</button>
+    </nav>
+
+    <div class="dashboard-layout">
+      <div class="dashboard-col-left" id="dashboardColLeft">
+        <!-- Current Site Quick-Action Card -->
+        <section class="site-card" id="siteCard" data-popup-view="overview">
+          <div class="site-info">
+            <div class="site-icon-wrapper">
+              <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <div class="site-meta">
+              <span class="site-label" data-i18n="currentSiteLabel">Trang đang xem</span>
+              <span class="site-hostname" id="siteHostname" data-i18n="detecting" title="đang kiểm tra...">đang kiểm tra...</span>
+            </div>
+            <span class="site-status-badge active" id="siteStatusBadge" data-i18n="siteStatusProtected">Đang bảo vệ</span>
+          </div>
+          <div class="site-action">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleSiteWhitelist">
+              <svg class="btn-icon" id="siteActionIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="siteActionText" data-i18n="siteActionPause">Tạm dừng trên trang này</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Live Stats Grid -->
+        <section class="stats-grid" id="statsGrid" data-popup-view="overview">
+          <div class="stat-card" id="pageStatCard">
+            <div class="stat-header">
+              <span class="stat-title" data-i18n="statPageTitle">Phát hiện trên trang</span>
+              <div class="stat-icon-wrap page">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+              </div>
+            </div>
+            <div class="stat-value" id="pageAffiliateCount">0</div>
+            <div class="stat-subtext" id="pageStatDetail" data-i18n="statPageSubDefault">Kiểm tra tự động</div>
+            <div class="breakdown-row hidden" id="pageBreakdown"></div>
+          </div>
+
+          <div class="stat-card" id="lifetimeStatCard">
+            <div class="stat-header">
+              <span class="stat-title" data-i18n="statLifetimeTitle">Tổng số đã chặn</span>
+              <div class="stat-icon-wrap lifetime">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+            </div>
+            <div class="stat-value" id="lifetimeAffiliateCount">0</div>
+            <div class="stat-subtext" data-i18n="statLifetimeSub">Tính trên tất cả các tab</div>
+          </div>
+        </section>
+
+        <!-- Operating Mode Selector -->
+        <section class="section-container" id="modeSection" data-popup-view="overview">
+          <h2 class="section-title">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span data-i18n="sectionOperatingMode">Chế độ hoạt động</span>
+          </h2>
+          <div class="mode-options mode-segmented" id="modeSelectorGroup" role="radiogroup" data-i18n-aria-label="sectionOperatingMode" aria-label="Chế độ hoạt động">
+            <!-- Option 1: Hard Disable -->
+            <label class="mode-card active" data-mode="hard_disable">
+              <input type="radio" name="operating_mode" value="hard_disable" checked>
+              <div class="mode-card-content">
+                <div class="mode-icon-circle red">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                  </svg>
+                </div>
+                <span class="mode-name" data-i18n="modeHardShort">Chặn hẳn</span>
+              </div>
+            </label>
+
+            <!-- Option 2: Clean & Strip -->
+            <label class="mode-card" data-mode="clean_strip">
+              <input type="radio" name="operating_mode" value="clean_strip">
+              <div class="mode-card-content">
+                <div class="mode-icon-circle blue">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                  </svg>
+                </div>
+                <span class="mode-name" data-i18n="modeCleanShort">Làm sạch</span>
+              </div>
+            </label>
+
+            <!-- Option 3: Highlight Only -->
+            <label class="mode-card" data-mode="highlight_only">
+              <input type="radio" name="operating_mode" value="highlight_only">
+              <div class="mode-card-content">
+                <div class="mode-icon-circle amber">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </div>
+                <span class="mode-name" data-i18n="modeHighlightShort">Đánh dấu</span>
+              </div>
+            </label>
+          </div>
+          <div class="mode-hint-box" id="activeModeHint" data-i18n="modeHardDesc">Khóa hẳn link tiếp thị để tránh bấm nhầm. Rê chuột vào để xem trước link gốc.</div>
+        </section>
+
+        <!-- Additional Toggles (Grouped for Shields View) -->
+        <section class="section-container shields-section" id="shieldsSection" data-popup-view="shields">
+          <div class="shield-group">
+            <h2 class="section-title shield-group-title">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span data-i18n="shieldGroupSocialTitle">Bảo vệ khi lướt mạng xã hội</span>
+            </h2>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleClickbaitTitle">Chặn ảnh giả &amp; bẫy câu view</div>
+                <div class="toggle-desc" data-i18n="toggleClickbaitDesc">Chặn thẻ video giả, bài viết mồi nhử và link cầu nối ẩn trên mạng xã hội</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="clickbaitGuardToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleNavGuardTitle">Chặn tự động chuyển trang ẩn</div>
+                <div class="toggle-desc" data-i18n="toggleNavGuardDesc">Ngăn trang web tự ý nhảy sang link quảng cáo hoặc trang lừa đảo</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="navigationGuardToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleHeuristicTitle">Phát hiện bài PR &amp; link gắn ẩn</div>
+                <div class="toggle-desc" data-i18n="toggleHeuristicDesc">Tự nhận biết bài tài trợ và các cụm từ kêu gọi mua hàng nhận hoa hồng</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="heuristicToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleUnwrapTitle">Soi link bọc nhiều lớp</div>
+                <div class="toggle-desc" data-i18n="toggleUnwrapDesc">Kiểm tra link thật giấu bên trong link chuyển tiếp của Facebook, YouTube, Google</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="unwrapToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="shield-group">
+            <h2 class="section-title shield-group-title">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span data-i18n="shieldGroupPrivacyTitle">Riêng tư &amp; Hiển thị</span>
+            </h2>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleFbclidTitle">Xóa dấu vết theo dõi Facebook</div>
+                <div class="toggle-desc" data-i18n="toggleFbclidDesc">Tự động gỡ bỏ mã theo dõi lượt bấm của Facebook khỏi mọi đường link</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="fbclidToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleTelemetryTitle">Xóa mã theo dõi quảng cáo</div>
+                <div class="toggle-desc" data-i18n="toggleTelemetryDesc">Tự động dọn sạch mã theo dõi Google, TikTok, Instagram mà không làm hỏng link</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="telemetryToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleSilentTitle">Dọn dẹp âm thầm không hiện nhãn</div>
+                <div class="toggle-desc" data-i18n="toggleSilentDesc">Xóa ngầm mã theo dõi ở nền, giữ giao diện feed gọn sạch không rối mắt</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="silentTelemetryToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-title" data-i18n="toggleBadgesTitle">Hiện nhãn nhỏ cạnh link</div>
+                <div class="toggle-desc" data-i18n="toggleBadgesDesc">Hiển thị nhãn gọn bên cạnh các đường link đã được xử lý</div>
+              </div>
+              <label class="switch sm">
+                <input type="checkbox" id="showBadgesToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dashboard-col-right" id="dashboardColRight">
+        <!-- Custom Rules & Settings Tabs -->
+        <section class="section-container tabs-section" id="tabsSection">
+          <div class="tabs-nav" id="tabsNav" role="tablist" data-i18n-aria-label="tabsAria" aria-label="Kiểm tra và Quy tắc">
+            <button type="button" class="tab-btn active" id="tabLinksBtn" data-tab="tab-links" role="tab" aria-selected="true">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <span><span data-i18n="tabLinks">Link</span> (<span id="pageLinksCount">0</span>)</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-domains" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+              </svg>
+              <span><span data-i18n="tabDomains">Tên miền</span> (<span id="customDomainsCount">0</span>)</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-params" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+              <span><span data-i18n="tabParams">Tham số</span> (<span id="customParamsCount">0</span>)</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-whitelist" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span><span data-i18n="tabWhitelist">Ngoại lệ</span> (<span id="whitelistCount">0</span>)</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-backup" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-i18n="tabBackup">Sao lưu</span>
+            </button>
+          </div>
+
+          <!-- Tab 0: Live Page Links Inspector -->
+          <div class="tab-content active" id="tab-links">
+            <div class="inspector-header">
+              <p class="tab-tip" data-i18n="inspectorTip">Kiểm tra trực tiếp các liên kết bị chặn/lọc trên trang hiện tại.</p>
+              <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshStats" data-i18n="btnRescan">Quét lại</button>
+            </div>
+            <div class="inspector-controls">
+              <input type="text" id="inspectorSearch" class="inspector-search" data-i18n-placeholder="inspectorSearchPlaceholder" placeholder="Lọc theo tên miền, URL hoặc quy tắc..." autocomplete="off" spellcheck="false">
+              <div class="filter-pills" id="inspectorFilterPills">
+                <button type="button" class="filter-pill active" data-filter="all" data-i18n="filterAll">Tất cả</button>
+                <button type="button" class="filter-pill" data-filter="blocked" data-i18n="filterBlocked">Đã chặn</button>
+                <button type="button" class="filter-pill" data-filter="cleaned" data-i18n="filterCleaned">Đã lọc</button>
+                <button type="button" class="filter-pill" data-filter="threat" data-i18n="filterThreats">Đe dọa</button>
+                <button type="button" class="filter-pill" data-filter="telemetry" data-i18n="filterTrackers">Theo dõi</button>
+              </div>
+            </div>
+            <div class="rules-list-container inspector-list" id="pageLinksList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Tab 1: Custom Domains -->
+          <div class="tab-content" id="tab-domains">
+            <form class="input-action-bar" id="addDomainForm">
+              <input type="text" id="domainInput" data-i18n-placeholder="domainPlaceholder" placeholder="vd: aff.partner.io hoặc *customaff.com" required autocomplete="off" spellcheck="false">
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnAddDomain">Thêm miền</button>
+            </form>
+            <p class="tab-tip" data-i18n-html="domainTipHtml">Hỗ trợ tên miền chính xác, tên miền phụ và ký tự đại diện như <code>*customaff.com</code>.</p>
+            <div class="rules-list-container" id="customDomainsList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Tab 2: Custom Parameters -->
+          <div class="tab-content" id="tab-params">
+            <form class="input-action-bar" id="addParamForm">
+              <input type="text" id="paramInput" data-i18n-placeholder="paramPlaceholder" placeholder="vd: aff_partner, ref_*, utm_source=*promo*" required autocomplete="off" spellcheck="false">
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnAddParam">Thêm tham số</button>
+            </form>
+            <p class="tab-tip" data-i18n-html="paramTipHtml">Hỗ trợ khóa chính xác, tiền tố (<code>ref_*</code>) và mẫu giá trị (<code>utm_source=*promo*</code>).</p>
+            <div class="chips-container" id="customParamsList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Tab 3: Whitelist -->
+          <div class="tab-content" id="tab-whitelist">
+            <form class="input-action-bar" id="addWhitelistForm">
+              <input type="text" id="whitelistInput" data-i18n-placeholder="whitelistPlaceholder" placeholder="vd: trusted-shop.com" required autocomplete="off" spellcheck="false">
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnAddWhitelist">Thêm trang</button>
+            </form>
+            <p class="tab-tip" data-i18n="whitelistTip">Các trang trong danh sách này được miễn trừ hoàn toàn khỏi việc phát hiện và chặn liên kết tiếp thị.</p>
+            <div class="rules-list-container" id="whitelistList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Tab 4: Backup & Restore -->
+          <div class="tab-content" id="tab-backup">
+            <div class="backup-actions">
+              <div class="backup-item">
+                <div class="backup-item-info">
+                  <span class="backup-item-title" data-i18n="exportTitle">Xuất cài đặt</span>
+                  <span class="backup-item-desc" data-i18n="exportDesc">Lưu chế độ hiện tại, quy tắc tùy chỉnh và danh sách ngoại lệ thành tệp JSON.</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnExportSettings">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span data-i18n="btnExportJson">Xuất JSON</span>
+                </button>
+              </div>
+
+              <div class="backup-item">
+                <div class="backup-item-info">
+                  <span class="backup-item-title" data-i18n="importTitle">Nhập cài đặt</span>
+                  <span class="backup-item-desc" data-i18n="importDesc">Khôi phục cài đặt và quy tắc từ tệp JSON đã xuất trước đó.</span>
+                </div>
+                <label class="btn btn-secondary btn-sm file-input-label">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span data-i18n="btnImportJson">Nhập JSON</span>
+                  <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                </label>
+              </div>
+
+              <div class="backup-item reset-row">
+                <div class="backup-item-info">
+                  <span class="backup-item-title danger" data-i18n="resetTitle">Đặt lại tất cả quy tắc</span>
+                  <span class="backup-item-desc" data-i18n="resetDesc">Xóa toàn bộ tên miền, tham số tùy chỉnh và khôi phục về thiết lập mặc định.</span>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" id="btnResetDefaults" data-i18n="btnReset">Đặt lại</button>
+              </div>
+
+              <div class="privacy-summary-box">
+                <div class="privacy-badge-row">
+                  <span class="privacy-pill" data-i18n="privacyPill">Xử lý 100% cục bộ</span>
+                  <span class="rule-coverage-text" id="ruleCoverageText" data-i18n="ruleCoverageDefault">Bộ quy tắc toàn cầu &amp; ĐNA đang hoạt động</span>
+                </div>
+                <p class="tab-tip" data-i18n="privacyDesc">Mọi phân tích URL đều diễn ra cục bộ trên trình duyệt của bạn. Không thu thập hay gửi lịch sử duyệt web, liên kết hay dữ liệu đo từ xa.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overview Compact Coffee Banner (< 540px Overview only) -->
+        <section class="section-container overview-coffee-banner" id="overviewCoffeeBanner" data-popup-view="overview">
+          <div class="overview-coffee-text">
+            <span class="overview-coffee-title" data-i18n="overviewCoffeeTitle">Thấy tiện ích hữu ích?</span>
+            <span class="overview-coffee-subtitle" data-i18n="overviewCoffeeSubtitle">Mời tác giả 1 ly cà phê qua VietQR</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" id="btnOverviewCoffee" data-i18n="overviewCoffeeBtn">☕ Ủng hộ</button>
+        </section>
+
+        <!-- Buy Me a Coffee Support Section -->
+        <section class="section-container coffee-section" id="coffeeSection" data-popup-view="rules" aria-labelledby="coffeeSectionTitle">
+          <div class="coffee-section-header">
+            <h2 class="section-title" id="coffeeSectionTitle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+              <span data-i18n="coffeeTitle">Ủng hộ ly cà phê</span>
+            </h2>
+            <span class="coffee-badge">VietQR &bull; 24/7</span>
+          </div>
+
+          <div class="coffee-card">
+            <button type="button" class="coffee-qr-trigger" id="btnZoomCoffeeQr" data-i18n-title="coffeeQrZoomTitle" data-i18n-aria-label="coffeeQrZoomAria" title="Nhấn để phóng to mã QR" aria-label="Phóng to mã VietQR Techcombank">
+              <div class="coffee-qr-frame">
+                <img src="coffee-qr.png" alt="Techcombank VietQR - TRAN QUOC CUONG - 1907 3836 4710 14" class="coffee-qr-img">
+              </div>
+              <span class="coffee-qr-zoom-hint" data-i18n="coffeeQrZoomHint">Nhấn để phóng to</span>
+            </button>
+
+            <div class="coffee-details">
+              <p class="coffee-pitch" data-i18n="coffeePitch">
+                Thấy Anti-Affiliate Guard hữu ích? Quét mã VietQR hoặc chuyển khoản Techcombank để ủng hộ duy trì và cập nhật bộ lọc miễn phí.
+              </p>
+
+              <div class="coffee-bank-meta">
+                <div class="coffee-meta-row">
+                  <span class="coffee-meta-label" data-i18n="coffeeBankLabel">Ngân hàng</span>
+                  <span class="coffee-meta-value">Techcombank</span>
+                </div>
+                <div class="coffee-meta-row">
+                  <span class="coffee-meta-label" data-i18n="coffeeAccountNameLabel">Chủ tài khoản</span>
+                  <span class="coffee-meta-value">TRAN QUOC CUONG</span>
+                </div>
+                <div class="coffee-meta-row account-row">
+                  <div class="coffee-account-info">
+                    <span class="coffee-meta-label" data-i18n="coffeeAccountNumberLabel">Số tài khoản</span>
+                    <span class="coffee-account-number" id="coffeeAccountNumber">1907 3836 4710 14</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnCopyBankAccount" data-account="19073836471014" data-i18n="btnCopy" data-i18n-title="copyAccountTitle" title="Sao chép số tài khoản">
+                    Sao chép
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="tab-tip coffee-disclaimer" data-i18n="coffeeDisclaimer" style="margin-top: 8px; margin-bottom: 0; font-size: 11px; opacity: 0.85;">Ủng hộ tự nguyện trực tiếp cho nhà phát triển độc lập (không liên kết với Google). Mọi tính năng đều miễn phí 100%.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-meta">
+        <span id="footerVersion">Anti-Affiliate Guard v1.5.0</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <div class="footer-links">
+          <a href="#" id="linkResetCounters" data-i18n="footerResetStats" data-i18n-title="footerResetStatsTitle" title="Đặt lại bộ đếm tổng số đã chặn">Đặt lại thống kê</a>
+        </div>
+      </div>
+
+      <div class="footer-controls">
+        <div class="lang-switcher" id="langSwitcher" role="group" data-i18n-aria-label="langGroupAria" aria-label="Chọn ngôn ngữ">
+          <button type="button" class="lang-btn active" data-lang="vi" title="Tiếng Việt" aria-pressed="true">VI</button>
+          <button type="button" class="lang-btn" data-lang="en" title="English" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" class="icon-btn icon-btn-theme" id="btnThemeToggle" data-i18n-title="themeToggleTitle" data-i18n-aria-label="themeToggleAria" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng / Tối" aria-pressed="false">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display: none;" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <line x1="12" y1="2" x2="12" y2="4" />
+            <line x1="12" y1="20" x2="12" y2="22" />
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+            <line x1="2" y1="12" x2="4" y2="12" />
+            <line x1="20" y1="12" x2="22" y2="12" />
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnOpenDashboard" data-i18n-title="openDashboardTitle" data-i18n-aria-label="openDashboardAria" title="Mở Bảng điều khiển đầy đủ trong tab mới" aria-label="Mở Bảng điều khiển đầy đủ">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Enlarged Coffee QR Modal -->
+    <div class="qr-modal hidden" id="coffeeQrModal" role="dialog" aria-modal="true" aria-labelledby="coffeeQrModalTitle">
+      <div class="qr-modal-backdrop" id="coffeeQrModalBackdrop"></div>
+      <div class="qr-modal-card">
+        <div class="qr-modal-header">
+          <span class="qr-modal-title" id="coffeeQrModalTitle" data-i18n="coffeeModalTitle">Ủng hộ ly cà phê — VietQR</span>
+          <button type="button" class="icon-btn qr-modal-close" id="btnCloseCoffeeQrModal" data-i18n-aria-label="coffeeModalCloseAria" aria-label="Đóng xem trước QR">&times;</button>
+        </div>
+        <div class="qr-modal-frame">
+          <img src="coffee-qr.png" alt="Enlarged Techcombank VietQR - TRAN QUOC CUONG" class="qr-modal-img">
+        </div>
+        <div class="qr-modal-account">
+          <strong>TRAN QUOC CUONG</strong>
+          <span>Techcombank &bull; <code>1907 3836 4710 14</code></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="../data/i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
